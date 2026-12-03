@@ -406,3 +406,64 @@ plot_salinity <- ggplot(
   estuary_theme
 
 print(plot_salinity)
+
+# ============================================================
+# PHASE 6: EXPORT FINAL OUTPUTS
+# ============================================================
+
+# Create output directory
+dir.create(
+  "outputs/estuary",
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+# Export master dataset and statistical summary
+write_csv(
+  estuary_master,
+  "outputs/estuary/estuary_master.csv"
+)
+
+write_csv(
+  estuary_summary,
+  "outputs/estuary/estuary_summary.csv"
+)
+
+# Export validation records
+write_csv(
+  cleaning_audit,
+  "outputs/estuary/cleaning_audit.csv"
+)
+
+write_csv(
+  master_audit,
+  "outputs/estuary/master_audit.csv"
+)
+
+# Export high-resolution scientific figures
+ggsave(
+  "outputs/estuary/fish_abundance_by_zone.png",
+  plot = plot_abundance,
+  width = 10,
+  height = 7,
+  dpi = 300,
+  bg = "white"
+)
+
+ggsave(
+  "outputs/estuary/fish_abundance_by_salinity.png",
+  plot = plot_salinity,
+  width = 10,
+  height = 7,
+  dpi = 300,
+  bg = "white"
+)
+
+# Record software environment for reproducibility
+capture.output(
+  sessionInfo(),
+  file = "outputs/estuary/session_info.txt"
+)
+
+# Confirm exported files
+list.files("outputs/estuary")
