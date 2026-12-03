@@ -97,7 +97,7 @@ species_clean <- species_raw |>
     scientific_name = str_squish(scientific_name)
   )
 
-# Parse sensor timestamps and remove hardware errors
+# Parse sensor timestamps and remove invalid measurements
 sonde_clean <- sonde_raw |>
   mutate(
     site = standardise_text(site),
@@ -108,6 +108,12 @@ sonde_clean <- sonde_raw |>
     across(
       c(temperature, salinity, turbidity),
       ~ na_if(.x, -999)
+    ),
+    # Negative salinity is physically invalid
+    salinity = if_else(
+      salinity < 0,
+      NA_real_,
+      salinity
     )
   )
 
