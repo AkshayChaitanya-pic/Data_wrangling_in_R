@@ -256,3 +256,31 @@ stopifnot(
   sum(estuary_master$count) == sum(catch_clean$count),
   !anyNA(estuary_master$count)
 )
+
+# ============================================================
+# PHASE 4: STATISTICAL EXTRACTION
+# ============================================================
+
+# Summarise daily abundance by taxon and spatial zone,
+# including zero catches.
+
+estuary_summary <- estuary_master |>
+  group_by(scientific_name, zone) |>
+  summarise(
+    n = n(),
+    total_abundance = sum(count),
+    mean_abundance = mean(count),
+    sd_abundance = sd(count),
+    se_abundance = sd(count) / sqrt(n()),
+    mean_salinity = mean(mean_salinity),
+    .groups = "drop"
+  ) |>
+  arrange(zone, scientific_name)
+
+print(estuary_summary, n = Inf, width = Inf)
+
+stopifnot(
+  nrow(estuary_summary) == 16,
+  all(estuary_summary$n == 30),
+  sum(estuary_summary$total_abundance) == 1161
+)
