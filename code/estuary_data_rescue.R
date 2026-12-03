@@ -284,3 +284,125 @@ stopifnot(
   all(estuary_summary$n == 30),
   sum(estuary_summary$total_abundance) == 1161
 )
+
+# ============================================================
+# PHASE 5: VISUAL COMMUNICATION
+# ============================================================
+
+# Colourblind-friendly palette for estuarine zones
+zone_colours <- c(
+  "Upstream" = "#0072B2",
+  "Middle" = "#009E73",
+  "Downstream" = "#E69F00",
+  "Marine" = "#CC79A7"
+)
+
+# Scientific name formatting
+taxon_labels <- c(
+  "Lates calcarifer" = "italic('Lates calcarifer')",
+  "Lutjanus argentimaculatus" = "italic('Lutjanus argentimaculatus')",
+  "Acanthopagrus spp." = "italic('Acanthopagrus')~spp.",
+  "Platycephalus spp." = "italic('Platycephalus')~spp."
+)
+
+# Shared theme for consistent scientific communication
+estuary_theme <- theme_bw(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", size = 14),
+    plot.subtitle = element_text(colour = "grey40"),
+    strip.background = element_rect(
+      fill = "grey95", colour = NA
+    ),
+    strip.text = element_text(size = 11),
+    panel.grid.minor = element_blank(),
+    legend.position = "bottom",
+    plot.caption = element_text(hjust = 0, colour = "grey40")
+  )
+
+# Visualise mean abundance, standard error and daily catches
+# across the four spatial zones.
+
+plot_abundance <- ggplot(
+  estuary_summary,
+  aes(x = zone, y = mean_abundance)
+) +
+  geom_point(
+    data = estuary_master,
+    aes(x = zone, y = count, colour = zone),
+    position = position_jitter(
+      width = 0.15, height = 0, seed = 42
+    ),
+    alpha = 0.25,
+    size = 1.5,
+    inherit.aes = FALSE
+  ) +
+  geom_line(aes(group = 1), colour = "grey35") +
+  geom_errorbar(
+    aes(
+      ymin = mean_abundance - se_abundance,
+      ymax = mean_abundance + se_abundance
+    ),
+    width = 0.12
+  ) +
+  geom_point(
+    aes(fill = zone),
+    shape = 21,
+    size = 3.5,
+    colour = "black"
+  ) +
+  facet_wrap(
+    ~ scientific_name,
+    ncol = 2,
+    labeller = labeller(
+      scientific_name = as_labeller(
+        taxon_labels, default = label_parsed
+      )
+    )
+  ) +
+  scale_colour_manual(values = zone_colours) +
+  scale_fill_manual(values = zone_colours) +
+  labs(
+    title = "Spatial patterns in estuarine fish abundance",
+    subtitle = "Ross River Estuary | May 2026",
+    x = "Estuarine zone",
+    y = "Daily catch (individuals)",
+    caption = "Small points: daily catches. Large points: mean with SE error bars."
+  ) +
+  estuary_theme +
+  theme(legend.position = "none")
+
+print(plot_abundance)
+
+# Visualise the relationship between daily salinity
+# and fish abundance, including zero catches.
+
+plot_salinity <- ggplot(
+  estuary_master,
+  aes(
+    x = mean_salinity,
+    y = count,
+    colour = zone
+  )
+) +
+  geom_point(size = 2, alpha = 0.6) +
+  facet_wrap(
+    ~ scientific_name,
+    ncol = 2,
+    labeller = labeller(
+      scientific_name = as_labeller(
+        taxon_labels, default = label_parsed
+      )
+    )
+  ) +
+  scale_colour_manual(values = zone_colours) +
+  labs(
+    title = "Fish abundance along a salinity gradient",
+    subtitle = "Ross River Estuary | May 2026",
+    x = "Mean daily salinity (ppt)",
+    y = "Daily catch (individuals)",
+    colour = "Estuarine zone",
+    caption = "Four sampling sites over 30 days. Zero catches included."
+  ) +
+  estuary_theme
+
+print(plot_salinity)
