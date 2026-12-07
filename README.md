@@ -42,10 +42,14 @@ All datasets were sourced from the [MB5370 teaching repository](https://github.c
 ## Repository Structure
 
 | Directory | Contents |
-|---|---|
+| :--- | :--- |
 | `code/` | R scripts and analytical workflows |
 | `data/` | Original workshop datasets |
 | `outputs/estuary/` | Cleaned datasets, statistical summaries, figures and validation records |
+| `docs/` | Supporting portfolio documentation |
+| `assets/css/` | Portfolio website styling |
+| `index.md` | GitHub Pages portfolio landing page |
+| `_config.yml` | Website configuration |
 
 ## Reproducibility
 
@@ -57,9 +61,11 @@ Software and package versions are documented in `outputs/estuary/session_info.tx
 
 ## Acknowledgements
 
-Teaching materials and datasets were provided by Ben Cresswell, James Cook University. ChatGPT was used to assist with code development, debugging and documentation.
+Teaching materials and datasets were provided by Ben Cresswell, James Cook University. OpenAI was used to assist with code development, debugging .
 
 ---
 
 **Akshay Chaitanya**  
 Master of Marine Biology | James Cook University
+
+[View the Estuary Data Rescue Portfolio](https://akshaychaitanya-pic.github.io/Data_wrangling_in_R/)
